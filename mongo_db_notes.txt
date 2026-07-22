@@ -1,0 +1,56 @@
+Aggregations:
+=======================
+complex processing on the data
+--Aggregations-- built in tool of mongodb
+--pipeline Structure
+Input data --Stage 1 -- outputdata
+Input --Stage 2 -- outputdata
+
+
+in aggregation --we use :-
+$matching -filters the data -- find()
+$group-groups the data -- 
+$sort-sorts the data -- sort()
+$project-Transform -- find()
+
+
+syntax for the query:-
+
+db.collection.aggregate([
+{stage 1},
+{stage 2}
+])
+
+
+db.collection.aggregate([
+{$match:{}}
+])
+
+group:-group create separate index or buckets.
+--groups the similer objects.
+--creates a bucket of unquie values and groups it.
+--retains the unqiue values.
+
+to insert entire document --
+
+db.orders.aggregate([
+	{$group:{
+		_id:"$status",
+		orders:{
+			$push:"$$ROOT"
+			}
+		}
+	}
+])
+
+
+
+projecting specific fields db.orders.aggregate([
+|       {$group:{
+|               _id:"$status",
+|               orders:{
+|                       $push:{id:"$id",total:"$totalAmount"}
+|               }
+|               }
+|       }
+| ])
