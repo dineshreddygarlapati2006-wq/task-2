@@ -54,3 +54,61 @@ projecting specific fields db.orders.aggregate([
 |               }
 |       }
 | ])
+
+db.orders.aggregate([{$group:{_id:"$status",orders:{$push:{id:"$id",total:"$totalAmount",status:"$status"}}}},{$limit:10}])
+
+db.orders.aggregate([{$limit:10},{$group:{_id:"$status",orders:{$push:{id:"$id",total:"$totalAmount",status:"$status"}}}}])
+
+AddFields:-
+db.orders.aggregate([{$addFields:{totalAmount:{$multiply:["$totalAmount",1.10]}}}])
+
+
+db.orders.aggregate([
+  {
+    $addFields: {
+      items: {
+        $map: {
+          input: "$items",
+          as: "item",
+          in: {
+            productID: "$$item.productID",
+            quantity: "$$item.quantity",
+            price: "$$item.price",
+            subTotal: {
+              $multiply: [
+                "$$item.quantity",
+                "$$item.price"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+])
+
+
+Slice:-
+db.orders.aggregate([
+  {
+    $group: {
+      _id: "$status",
+      orders: {
+        $push: {
+          id: "$_id",
+          total: "$totalAmount",
+          status: "$status"
+        }
+      }
+    }
+  },
+  {
+    $project: {
+      orders: {
+        $slice: ["$orders", 3]
+      }
+    }
+  }
+])
+
+when use limit and when to use slice
